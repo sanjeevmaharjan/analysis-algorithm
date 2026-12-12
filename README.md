@@ -1,40 +1,44 @@
-# Analysis(/Design) Algorithm
+# Analysis and Design Algorithms
 
-This repository contains small algorithm implementations and tests for analysis and design of algorithms.
+This repository contains C++ implementations and tests for classic algorithms,
+including a collection of dynamic programming problems.
 
-## Project structure
+## Repository layout
 
-- `src/` contains the algorithm implementation
-- `tests/` contains the test suites, including standalone DP tests under `tests/dp/`
-- `Makefile` builds and runs the tests
+- [`src/`](src/) contains algorithm implementations.
+- [`tests/`](tests/) contains the test suites.
+- [`Makefile`](Makefile) builds the tests and provides test-running targets.
+- [`LeetcodeDpProblems.md`](LeetcodeDpProblems.md) catalogs the DP problems and
+  links each problem to its implementation.
 
-## Build
+### Dynamic programming categories
+
+Implementations and matching tests are grouped by topic:
+
+[[Leetcode DP Problems](./LeetcodeDpProblems.md)]
+
+## Build and test
+
+Build all test binaries:
 
 ```bash
 make
 ```
 
-## Run all tests
+Run all tests:
 
 ```bash
 make test
 ```
 
-## Run dynamic programming tests
-
-Run all DP tests:
+Run all dynamic programming tests, or just one category:
 
 ```bash
 make test-dp
-```
-
-Run tests for one DP category, such as `2_kadane`:
-
-```bash
 make test-dp CATEGORY=2_kadane
 ```
 
-## Clean build artifacts
+Remove build artifacts:
 
 ```bash
 make clean
