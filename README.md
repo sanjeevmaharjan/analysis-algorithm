@@ -13,9 +13,25 @@ including a collection of dynamic programming problems.
 
 ### Dynamic programming categories
 
-Implementations and matching tests are grouped by topic:
+“Done” means all solution files in that category are implemented; “Not done” means
+at least one solution is still a TODO stub.
 
-[[Leetcode DP Problems](./LeetcodeDpProblems.md)]
+| Category | Status |
+| --- | --- |
+| [`1_linear_dp`](src/dp/1_linear_dp/) | Done |
+| [`2_kadane`](src/dp/2_kadane/) | Done |
+| [`3_reachability_and_jumps`](src/dp/3_reachability_and_jumps/) | Not done |
+| [`4_grid_dp`](src/dp/4_grid_dp/) | Not done |
+| [`5_knapsack_01`](src/dp/5_knapsack_01/) | Not done |
+| [`6_knapsack_unbounded`](src/dp/6_knapsack_unbounded/) | Not done |
+| [`7_lis`](src/dp/7_lis/) | Not done |
+| [`8_two_strings`](src/dp/8_two_strings/) | Not done |
+| [`9_palindromes_intervals`](src/dp/9_palindromes_intervals/) | Not done |
+| [`10_interval_dp`](src/dp/10_interval_dp/) | Not done |
+| [`11_stocks`](src/dp/11_stocks/) | Not done |
+| [`12_matrix_shapes`](src/dp/12_matrix_shapes/) | Not done |
+| [`13_tree_dp`](src/dp/13_tree_dp/) | Not done |
+| [`14_bitmask_digit_dp`](src/dp/14_bitmask_digit_dp/) | Not done |
 
 ## Build and test
 
