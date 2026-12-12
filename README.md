@@ -5,7 +5,7 @@ This repository contains small algorithm implementations and tests for analysis 
 ## Project structure
 
 - `src/` contains the algorithm implementation
-- `tests/` contains the GoogleTest test suites
+- `tests/` contains the test suites, including standalone DP tests under `tests/dp/`
 - `Makefile` builds and runs the tests
 
 ## Build
@@ -14,10 +14,24 @@ This repository contains small algorithm implementations and tests for analysis 
 make
 ```
 
-## Run tests
+## Run all tests
 
 ```bash
 make test
+```
+
+## Run dynamic programming tests
+
+Run all DP tests:
+
+```bash
+make test-dp
+```
+
+Run tests for one DP category, such as `2_kadane`:
+
+```bash
+make test-dp CATEGORY=2_kadane
 ```
 
 ## Clean build artifacts
