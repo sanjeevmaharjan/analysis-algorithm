@@ -42,11 +42,58 @@
 
 #include <string>
 #include <vector>
+#include <limits.h>
 
-class Solution {
+/**
+ * At any i-th position, the min number of jumps is:
+ *
+ * dp[i] = min(dp[j] + 1) for every j in nums[0..i-1] that can reach i in 1 step.
+ *
+ * dp[0] = 0
+ */
+class Solution
+{
 public:
-    int jump(std::vector<int>& nums) {
-        // TODO: Implement this LeetCode solution.
-        return 0;
+    int jump(std::vector<int> &nums)
+    {
+        size_t n = nums.size();
+        std::vector<int> dp(n, INT_MAX);
+
+        dp[0] = 0;
+        for (int i = 1; i < (int) n; ++i)
+        {
+            for (int j = 0; j < i; ++j)
+            {
+                if (j + nums[j] >= i)
+                {
+                    dp[i] = std::min(dp[j] + 1, dp[i]);
+                }
+            }
+        }
+        return dp[n - 1];
+    }
+
+    /**
+     * every position reachable within k jumps forms one contiguous range,
+     * and jump k+1 extends that range to the furthest point reachable from
+     * anywhere inside it. So you just sweep once, tracking the current range's
+     * end and the furthest reach within it; each time you step past the range's end,
+     * you've spent another jump. O(n) time, O(1) space.
+     */
+    int jumpOptimized(std::vector<int> &nums)
+    {
+        int jumps = 0;
+        int curEnd = 0;   // end of the range reachable with `jumps` jumps
+        int farthest = 0; // furthest index reachable with one more jump
+        for (int i = 0; i < (int) nums.size() - 1; ++i)
+        {
+            farthest = std::max(farthest, i + nums[i]);
+            if (i == curEnd)
+            { // current range exhausted, must jump
+                ++jumps;
+                curEnd = farthest;
+            }
+        }
+        return jumps;
     }
 };

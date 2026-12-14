@@ -38,10 +38,48 @@
 #include <string>
 #include <vector>
 
-class Solution {
+/**
+ * For any i,j cell, num of unique ways is
+ *
+ * from top cell with one down = dp[top] = dp[i-1,j]
+ * from left cell with one right = dp[left] = dp[i, j-1]
+ *
+ * dp[i,j] = dp[i-1,j] + d[i, j-1]
+ *
+ * Final answer = bottom-right corner = dp[m,n]
+ *
+ * Base case: dp[0,0] = 0
+ */
+class Solution
+{
 public:
-    int uniquePaths(int m, int n) {
-        // TODO: Implement this LeetCode solution.
-        return 0;
+    int uniquePaths(int m, int n)
+    {
+        std::vector<std::vector<int>> dp(m, std::vector<int>(n));
+
+        // base case
+        dp[0][0] = 1;
+
+        // first row
+        for (int j = 1; j < n; ++j)
+        {
+            dp[0][j] = 1;
+        }
+
+        // first column
+        for (int i = 1; i < m; ++i)
+        {
+            dp[i][0] = 1;
+        }
+
+        for (int i = 1; i < m; ++i)
+        {
+            for (int j = 1; j < n; ++j)
+            {
+                dp[i][j] = dp[i - 1][j] + dp[i][j - 1];
+            }
+        }
+
+        return dp[m - 1][n - 1];
     }
 };

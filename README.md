@@ -20,7 +20,7 @@ at least one solution is still a TODO stub.
 | --- | --- |
 | [`1_linear_dp`](src/dp/1_linear_dp/) | Done |
 | [`2_kadane`](src/dp/2_kadane/) | Done |
-| [`3_reachability_and_jumps`](src/dp/3_reachability_and_jumps/) | Not done |
+| [`3_reachability_and_jumps`](src/dp/3_reachability_and_jumps/) | Done |
 | [`4_grid_dp`](src/dp/4_grid_dp/) | Not done |
 | [`5_knapsack_01`](src/dp/5_knapsack_01/) | Not done |
 | [`6_knapsack_unbounded`](src/dp/6_knapsack_unbounded/) | Not done |
@@ -45,6 +45,12 @@ Run all tests:
 
 ```bash
 make test
+```
+
+Run one test suite by name (with or without the `_test` suffix):
+
+```bash
+make test TEST=merge_sort
 ```
 
 Run all dynamic programming tests, or just one category:

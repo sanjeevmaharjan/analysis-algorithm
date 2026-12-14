@@ -36,9 +36,54 @@
 #include <string>
 #include <vector>
 
-class Solution {
+/**
+ * At i-th position.
+ *
+ * dp[i] = Any previous step j is reachable and can reach i-th position from j.
+ *
+ * dp[i] = for any j in dp[0..i-1], dp[j] = true and j + nums[j] >= i
+ *
+ * Base case: dp[0] = true
+ */
+class Solution
+{
 public:
-    bool canJump(std::vector<int>& nums) {
-        return false;
+    bool canJump(std::vector<int> &nums)
+    {
+        size_t n = nums.size();
+
+        std::vector<bool> dp(n);
+
+        dp[0] = true;
+        for (int i = 1; i < (int) n; ++i)
+        {
+            for (int j = 0; j < i; ++j)
+            {
+                if (dp[j] && j + nums[j] >= i) {
+                    dp[i] = true;
+                    break;
+                }
+            }
+        }
+
+        return dp[n-1];
+    }
+
+    /**
+     * the only thing that matters at each position is the furthest index reachable so far.
+     * If you arrive at i and i is beyond that reach, you're stuck and nothing later can save you.
+     * Otherwise you extend the reach to max(reach, i + nums[i]) and move on. One pass, O(n) time, O(1) space.
+     */
+    bool canJumpOptimized(std::vector<int> &nums)
+    {
+        int reach = 0;
+
+        for (int i = 0; i < (int) nums.size(); ++i)
+        {
+            if (i > reach) return false;
+            reach = std::max(reach, i + nums[i]);
+        }
+
+        return true;
     }
 };
