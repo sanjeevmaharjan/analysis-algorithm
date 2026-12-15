@@ -56,6 +56,6 @@
 
 int main() {
     Solution solution;
-    std::vector<int> c1={1,3,4,5}; assert(solution.minCost(7,c1)==16); std::vector<int> c2={5,4,1,3}; assert(solution.minCost(9,c2)==23);
+    std::vector<int> c1={1,3,4,5}; assert(solution.minCost(7,c1)==16); std::vector<int> c2={5,4,1,3}; assert(solution.minCost(9,c2)==19);
     return 0;
 }

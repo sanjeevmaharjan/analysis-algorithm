@@ -41,11 +41,54 @@
 
 #include <string>
 #include <vector>
+#include <algorithm>
 
-class Solution {
+/**
+ * State:     dp[p,i] = smallest possible largest subarray sum when the
+ *            first i elements (1-based, nums[1..i]) are split into
+ *            exactly p non-empty subarrays.
+ * Recurrence: fill p from 1..k and i increasing; choose j < i as the end
+ *            of the first p-1 subarrays, so the last subarray is
+ *            nums[j+1..i] with sum prefix[i] - prefix[j]. The largest sum
+ *            for this split is max(dp[p-1,j], prefix[i] - prefix[j]);
+ *            take the minimum over j.
+ * Base case: dp[1,i] = prefix[i] (one subarray takes everything);
+ *            dp[p,i] is impossible when i < p.
+ * Answer:    dp[k,n].
+ *
+ * Example: nums = [7,2,5,10,8], k = 2, prefix = [0,7,9,14,24,32]
+ *          dp[1,i] = [7, 9, 14, 24, 32]
+ *          dp[2,5] = min(max(7,25), max(9,23), max(14,18), max(24,8))
+ *                  = min(25, 23, 18, 24) = 18  ->  answer 18
+ *          (split [7,2,5] | [10,8])
+ */
+class Solution
+{
 public:
     int splitArray(std::vector<int>& nums, int k) {
-        // TODO: Implement this LeetCode solution.
-        return 0;
+        int n = nums.size();
+        std::vector<long long> prefix(n + 1, 0);
+        for (int i = 1; i <= n; ++i)
+            prefix[i] = prefix[i - 1] + nums[i - 1];
+
+        const long long INF = (long long)4e18;
+        std::vector<std::vector<long long>> dp(
+            k + 1, std::vector<long long>(n + 1, INF));
+        for (int i = 1; i <= n; ++i)
+            dp[1][i] = prefix[i];
+
+        for (int p = 2; p <= k; ++p)
+        {
+            for (int i = p; i <= n; ++i) // need at least p elements
+            {
+                for (int j = p - 1; j < i; ++j) // last subarray is j+1..i
+                {
+                    long long largest = std::max(dp[p - 1][j],
+                                                 prefix[i] - prefix[j]);
+                    dp[p][i] = std::min(dp[p][i], largest);
+                }
+            }
+        }
+        return (int)dp[k][n];
     }
 };

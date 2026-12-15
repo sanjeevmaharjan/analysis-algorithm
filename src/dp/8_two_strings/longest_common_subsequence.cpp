@@ -45,11 +45,46 @@
 
 #include <string>
 #include <vector>
+#include <algorithm>
 
-class Solution {
+/**
+ * State:     dp[i,j] = length of the longest common subsequence of the
+ *            prefixes text1[1..i] and text2[1..j] (1-based).
+ * Recurrence: if text1[i] == text2[j], both last characters can be taken
+ *            together: dp[i,j] = dp[i-1,j-1] + 1.
+ *            Otherwise at most one of them is used, so drop one side:
+ *            dp[i,j] = max(dp[i-1,j], dp[i,j-1]).
+ * Base case: dp[0,j] = dp[i,0] = 0 - an empty prefix shares nothing.
+ * Answer:    dp[n,m] for the full strings.
+ *
+ * Example: text1 = "abcde", text2 = "ace"
+ *          dp =
+ *            [0, 0, 0, 0]
+ *            [0, 1, 1, 1]
+ *            [0, 1, 1, 1]
+ *            [0, 1, 2, 2]
+ *            [0, 1, 2, 2]
+ *            [0, 1, 2, 3]  ->  answer 3 ("ace").
+ */
+class Solution
+{
 public:
-    int longestCommonSubsequence(std::string text1, std::string text2) {
-        // TODO: Implement this LeetCode solution.
-        return 0;
+    int longestCommonSubsequence(std::string text1, std::string text2)
+    {
+        size_t n = text1.size(), m = text2.size();
+        std::vector<std::vector<int>> dp(n + 1, std::vector<int>(m + 1, 0));
+
+        for (size_t i = 1; i <= n; ++i)
+        {
+            for (size_t j = 1; j <= m; ++j)
+            {
+                if (text1[i - 1] == text2[j - 1])
+                    dp[i][j] = dp[i - 1][j - 1] + 1;
+                else
+                    dp[i][j] = std::max(dp[i - 1][j], dp[i][j - 1]);
+            }
+        }
+
+        return dp[n][m];
     }
 };

@@ -54,11 +54,70 @@
 
 #include <string>
 #include <vector>
+#include <cstring>
 
-class Solution {
+/**
+ * State:     dp[pos][tight][started] = number of valid completions of
+ *            the suffix starting at position pos of n's decimal string.
+ *            tight = 1 means the prefix equals n's prefix so far, so
+ *            this digit is capped by n's digit; tight = 0 means the
+ *            prefix is already smaller and any allowed digit fits.
+ *            started = 1 means at least one digit has been placed;
+ *            started = 0 means we are still in leading zeros, which
+ *            lets shorter numbers be counted too.
+ * Recurrence: if not started, skipping this position (staying in
+ *            leading zeros) is one option; besides that, try every
+ *            digit d from the given set with d <= limit (limit is n's
+ *            digit when tight, else 9) and add
+ *            dp[pos+1][tight && d == limit][1].
+ * Base case: pos == length: count 1 if started (a positive integer was
+ *            formed), else 0 (the all-leading-zeros "number" 0).
+ * Answer:    dp[0][1][0]. Only tight = 0 states are memoized.
+ *
+ * Example: digits = ["1","3","5","7"], n = 100
+ *          1-digit numbers: 1, 3, 5, 7            -> 4
+ *          2-digit numbers: 4 * 4 choices         -> 16
+ *          3-digit numbers: first digit must be 1, then the next
+ *          digit would have to be <= 0, impossible -> 0
+ *          total 4 + 16 + 0 = 20  ->  answer 20
+ */
+class Solution
+{
 public:
-    int atMostNGivenDigitSet(std::vector<std::string>& digits, int n) {
-        // TODO: Implement this LeetCode solution.
-        return 0;
+    int atMostNGivenDigitSet(std::vector<std::string>& digits, int n)
+    {
+        std::string s = std::to_string(n);
+        std::memset(memo, -1, sizeof(memo));
+        return (int)solve(digits, s, 0, true, false);
+    }
+
+private:
+    long long memo[11][2]; // memo[pos][started] for tight = false
+
+    long long solve(const std::vector<std::string> &digits,
+                    const std::string &s, int pos, bool tight, bool started)
+    {
+        if (pos == (int)s.size())
+            return started ? 1 : 0;
+
+        if (!tight && memo[pos][started] != -1)
+            return memo[pos][started];
+
+        long long total = 0;
+        if (!started)
+            total += solve(digits, s, pos + 1, false, false); // stay in leading zeros
+
+        int limit = tight ? s[pos] - '0' : 9;
+        for (const std::string &ds : digits)
+        {
+            int d = ds[0] - '0';
+            if (d > limit)
+                continue;
+            total += solve(digits, s, pos + 1, tight && d == limit, true);
+        }
+
+        if (!tight)
+            memo[pos][started] = total;
+        return total;
     }
 };

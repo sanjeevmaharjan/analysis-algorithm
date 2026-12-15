@@ -46,11 +46,43 @@
 
 #include <string>
 #include <vector>
+#include <algorithm>
+#include <limits.h>
 
-class Solution {
+/**
+ * State:     hold[i] = best balance after day i (1-based) holding one
+ *            share; cash[i] = best profit after day i holding nothing.
+ *            Transactions are unlimited, so the states only track
+ *            whether a share is currently held.
+ * Recurrence: hold[i] = max(hold[i-1], cash[i-1] - prices[i])
+ *            - keep holding, or buy today out of the cash profit.
+ *            cash[i] = max(cash[i-1], hold[i-1] + prices[i])
+ *            - rest, or sell today. Selling and rebuying the same day
+ *              is allowed, so every upward run can be captured.
+ * Base case: hold[0] = -inf (nothing bought before day 1), cash[0] = 0.
+ * Answer:    cash[n] - end holding nothing; a held share is unsold value.
+ *
+ * Example: prices = [7, 1, 5, 3, 6, 4]
+ *          hold = [-7, -1, -1, 1, 1, 3]
+ *          cash = [ 0,  0,  4, 4, 7, 7]  ->  answer 7
+ *          (buy 1 sell 5, then buy 3 sell 6).
+ */
+class Solution
+{
 public:
-    int maxProfit(std::vector<int>& prices) {
-        // TODO: Implement this LeetCode solution.
-        return 0;
+    int maxProfit(std::vector<int>& prices)
+    {
+        long long hold = LLONG_MIN / 4; // -inf: no share bought yet
+        long long cash = 0;             // profit banked, holding nothing
+
+        for (int price : prices)
+        {
+            // Updating hold first is safe: selling a share bought the
+            // same day nets 0, so it can never inflate cash.
+            hold = std::max(hold, cash - price);
+            cash = std::max(cash, hold + price);
+        }
+
+        return (int)cash;
     }
 };

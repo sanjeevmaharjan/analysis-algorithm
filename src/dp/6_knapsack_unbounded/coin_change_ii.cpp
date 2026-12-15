@@ -53,10 +53,49 @@
 #include <string>
 #include <vector>
 
-class Solution {
+/**
+ * State:     dp[a] = number of combinations (order does not matter)
+ *            that make amount a using the coins considered so far
+ *            (a from 0 to amount).
+ * Recurrence: process one denomination c at a time (coin outer loop).
+ *            For amount a, combinations either use no c, counted
+ *            already in dp[a], or use at least one c, counted by
+ *            dp[a - c] - remove one c and the rest is any combination
+ *            of a - c that may still use c. So dp[a] += dp[a - c],
+ *            with a ASCENDING so dp[a - c] already includes this
+ *            round's c, allowing unlimited reuse of c.
+ *            The coin-outer order is what makes these combinations:
+ *            each denomination is introduced once, so 2 + 1 and 1 + 2
+ *            are never counted as different. (Amount outer, coin
+ *            inner would count permutations instead - see
+ *            combination_sum_iv.cpp.)
+ * Base case: dp[0] = 1 (one way to make 0: use no coins), rest 0.
+ * Answer:    dp[amount] after every coin has been processed.
+ *
+ * Example: amount = 5, coins = [1, 2, 5].
+ *          dp starts [1, 0, 0, 0, 0, 0];
+ *          after coin 1: [1, 1, 1, 1, 1, 1];
+ *          after coin 2: [1, 1, 2, 2, 3, 3];
+ *          after coin 5: [1, 1, 2, 2, 3, 4].
+ *          dp[5] = 4 -> answer 4.
+ */
+class Solution
+{
 public:
-    int change(int amount, std::vector<int>& coins) {
-        // TODO: Implement this LeetCode solution.
-        return 0;
+    int change(int amount, std::vector<int>& coins)
+    {
+        std::vector<int> dp(amount + 1, 0);
+        dp[0] = 1; // one way to make 0: use no coins
+
+        for (int c : coins) // coin OUTER: counts combinations
+        {
+            // Ascending: coin c may be reused without limit.
+            for (int a = c; a <= amount; ++a)
+            {
+                dp[a] += dp[a - c];
+            }
+        }
+
+        return dp[amount];
     }
 };

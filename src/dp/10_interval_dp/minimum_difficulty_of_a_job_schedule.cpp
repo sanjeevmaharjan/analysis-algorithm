@@ -49,11 +49,62 @@
 
 #include <string>
 #include <vector>
+#include <algorithm>
 
-class Solution {
+/**
+ * State:     dp[day,i] = minimum schedule difficulty for the first i jobs
+ *            (1-based, jobDifficulty[1..i]) done in exactly `day` days,
+ *            at least one job per day.
+ * Recurrence: fill day from 1..d and i increasing; choose j < i as the
+ *            last job of the first day-1 days, so the last day takes jobs
+ *            j+1..i and costs max(jobDifficulty[j+1..i]). Then
+ *            dp[day,i] = min over j of dp[day-1,j] + that maximum.
+ * Base case: dp[1,i] = max(jobDifficulty[1..i]);
+ *            dp[day,i] is impossible when i < day.
+ * Answer:    dp[d,n], or -1 when d > n (more days than jobs).
+ *
+ * Example: jobDifficulty = [6,5,4,3,2,1], d = 2
+ *          dp[1,i] = [6, 6, 6, 6, 6, 6]
+ *          dp[2,6] = min(6+5, 6+4, 6+3, 6+2, 6+1)
+ *                  = min(11, 10, 9, 8, 7) = 7  ->  answer 7
+ *          (day 1: first five jobs, day 2: last job)
+ */
+class Solution
+{
 public:
     int minDifficulty(std::vector<int>& jobDifficulty, int d) {
-        // TODO: Implement this LeetCode solution.
-        return 0;
+        int n = jobDifficulty.size();
+        if (d > n)
+            return -1;
+
+        // A finite sentinel far above any real total (max 10 * 1000), so
+        // adding a day's difficulty to it can never overflow.
+        const int INF = 1000000000;
+        std::vector<std::vector<int>> dp(d + 1, std::vector<int>(n + 1, INF));
+
+        int hardest = 0;
+        for (int i = 1; i <= n; ++i)
+        {
+            hardest = std::max(hardest, jobDifficulty[i - 1]);
+            dp[1][i] = hardest;
+        }
+
+        for (int day = 2; day <= d; ++day)
+        {
+            for (int i = day; i <= n; ++i) // need at least `day` jobs
+            {
+                int lastDayMax = 0;
+                // Walk j backwards, growing the last day one job at a
+                // time so its maximum updates in O(1) per step.
+                for (int j = i - 1; j >= day - 1; --j)
+                {
+                    lastDayMax = std::max(lastDayMax, jobDifficulty[j]);
+                    if (dp[day - 1][j] != INF)
+                        dp[day][i] = std::min(dp[day][i],
+                                              dp[day - 1][j] + lastDayMax);
+                }
+            }
+        }
+        return dp[d][n];
     }
 };

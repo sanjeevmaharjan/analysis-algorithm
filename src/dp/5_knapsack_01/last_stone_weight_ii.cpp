@@ -46,11 +46,54 @@
 
 #include <string>
 #include <vector>
+#include <numeric>
 
-class Solution {
+/**
+ * Smashing stones in some order ends with |P - N|, where P and N are
+ * two groups the stones are split into (each smash is a subtraction,
+ * so every stone ends up with a + or - sign). The smallest leftover
+ * comes from the most even split: make one group's sum as close to
+ * total / 2 as possible without passing it. That is 0/1 knapsack
+ * reachability with capacity total / 2.
+ *
+ * State:     dp[s] = true if some subset of the stones seen so far
+ *            sums to s (s from 0 to total / 2).
+ * Recurrence: for each stone x (stones numbered 1..n), either skip x,
+ *            keeping dp[s], or take x, giving dp[s - x].
+ *            s runs DESCENDING from total / 2 to x so dp[s - x] still
+ *            holds the previous stone's row and x is used once only.
+ * Base case: dp[0] = true (the empty subset), rest false.
+ * Answer:    total - 2 * best, where best is the largest reachable
+ *            s <= total / 2 (the other group weighs total - best).
+ *
+ * Example: stones = [2, 7, 4, 1, 8, 1], total = 23, capacity 11.
+ *          Every sum 0..11 is reachable (11 = 8 + 2 + 1), so
+ *          best = 11 and the answer is 23 - 2 * 11 = 1.
+ */
+class Solution
+{
 public:
-    int lastStoneWeightII(std::vector<int>& stones) {
-        // TODO: Implement this LeetCode solution.
-        return 0;
+    int lastStoneWeightII(std::vector<int>& stones)
+    {
+        int total = std::accumulate(stones.begin(), stones.end(), 0);
+        int capacity = total / 2;
+
+        std::vector<bool> dp(capacity + 1, false);
+        dp[0] = true; // empty subset
+
+        for (int x : stones)
+        {
+            // Descending: each stone is used at most once.
+            for (int s = capacity; s >= x; --s)
+            {
+                dp[s] = dp[s] || dp[s - x];
+            }
+        }
+
+        int best = capacity;
+        while (!dp[best])
+            --best; // dp[0] is true, so this always stops
+
+        return total - 2 * best;
     }
 };

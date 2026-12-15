@@ -37,6 +37,8 @@
 
 #include <string>
 #include <vector>
+#include <algorithm>
+#include <limits.h>
 
 struct TreeNode {
     int val;
@@ -47,10 +49,50 @@ struct TreeNode {
     TreeNode(int x, TreeNode *left, TreeNode *right) : val(x), left(left), right(right) {}
 };
 
-class Solution {
+/**
+ * State:     each node returns one value to its parent: gain = the best
+ *            downward path sum starting at this node and going into one
+ *            subtree (the only shape a path through the parent can use).
+ *            Separately, `best` tracks the best complete path seen
+ *            anywhere, which may bend through a node using both sides.
+ * Recurrence: post-order. A child's contribution is max(0, gain(child)):
+ *            drop a side entirely if it would only subtract. Then
+ *            best = max(best, val + leftContribution + rightContribution)
+ *            and gain = val + max(leftContribution, rightContribution).
+ * Base case: a null node returns gain 0; best starts at INT_MIN so an
+ *            all-negative tree still answers its largest single node.
+ * Answer:    best after the post-order traversal.
+ *
+ * Example: root = [-10,9,20,null,null,15,7]
+ *          gains: 9 -> 9, 15 -> 15, 7 -> 7
+ *          node 20: best = max so far vs 20 + 15 + 7 = 42, gain = 35
+ *          root -10: through-path = -10 + 9 + 35 = 34, gain = 25
+ *          ->  answer 42 (path 15 -> 20 -> 7)
+ */
+class Solution
+{
 public:
     int maxPathSum(TreeNode* root) {
-        // TODO: Implement this LeetCode solution.
-        return 0;
+        best = INT_MIN;
+        gain(root);
+        return best;
+    }
+
+private:
+    int best;
+
+    // Best downward path sum starting at `node`.
+    int gain(TreeNode* node)
+    {
+        if (node == nullptr)
+            return 0;
+
+        int left = std::max(0, gain(node->left));
+        int right = std::max(0, gain(node->right));
+
+        // Path that bends through this node, using both sides.
+        best = std::max(best, node->val + left + right);
+        // Path handed up to the parent can use only one side.
+        return node->val + std::max(left, right);
     }
 };
