@@ -47,11 +47,44 @@
 
 #include <string>
 #include <vector>
+#include <algorithm>
+#include <limits.h>
 
-class Solution {
+/**
+ * State:     hold[i] = best balance after day i (1-based) holding one
+ *            share; cash[i] = best profit after day i holding nothing.
+ *            Transactions are unlimited, but each completed transaction
+ *            pays the fee once.
+ * Recurrence: hold[i] = max(hold[i-1], cash[i-1] - prices[i])
+ *            - keep holding, or buy today out of the cash profit.
+ *            cash[i] = max(cash[i-1], hold[i-1] + prices[i] - fee)
+ *            - rest, or sell today and pay the fee on the sale. Charging
+ *              the fee at sale time counts it exactly once per
+ *              transaction; a rise smaller than the fee is never taken.
+ * Base case: hold[0] = -inf (nothing bought before day 1), cash[0] = 0.
+ * Answer:    cash[n] - end holding nothing; never trading returns 0.
+ *
+ * Example: prices = [1, 3, 2, 8, 4, 9], fee = 2
+ *          hold = [-1, -1, -1, -1, 1, 1]
+ *          cash = [ 0,  0,  0,  5, 5, 8]  ->  answer 8
+ *          (buy 1 sell 8, then buy 4 sell 9, fee 2 each time).
+ */
+class Solution
+{
 public:
-    int maxProfit(std::vector<int>& prices, int fee) {
-        // TODO: Implement this LeetCode solution.
-        return 0;
+    int maxProfit(std::vector<int>& prices, int fee)
+    {
+        long long hold = LLONG_MIN / 4; // -inf: no share bought yet
+        long long cash = 0;             // profit banked, holding nothing
+
+        for (int price : prices)
+        {
+            // Updating hold first is safe: selling a share bought the
+            // same day nets -fee, so it can never inflate cash.
+            hold = std::max(hold, cash - price);
+            cash = std::max(cash, hold + price - fee);
+        }
+
+        return (int)cash;
     }
 };

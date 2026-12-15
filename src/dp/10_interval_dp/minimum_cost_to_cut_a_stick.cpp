@@ -49,11 +49,54 @@
 
 #include <string>
 #include <vector>
+#include <algorithm>
+#include <limits.h>
 
-class Solution {
+/**
+ * State:     dp[i,j] = minimum cost to make every cut strictly between
+ *            points i and j (1-based over the sorted list
+ *            points = [0, ...cuts, n]), where points i and j are the
+ *            current ends of the stick piece.
+ * Recurrence: fill by increasing interval length; choose k strictly
+ *            between i and j as the FIRST cut made in this piece. It costs
+ *            the whole piece length points[j] - points[i], then the two
+ *            smaller pieces are independent: dp[i,k] + dp[k,j].
+ *            Take the minimum over k.
+ * Base case: dp[i,j] = 0 when j = i + 1 (no cut left inside the piece).
+ * Answer:    dp[1,m], where m = cuts.size() + 2 points in total.
+ *
+ * Example: n = 7, cuts = [1,3,4,5], points = [0,1,3,4,5,7]
+ *          one cut inside: dp[1,3]=3, dp[2,4]=3, dp[3,5]=2, dp[4,6]=3
+ *          dp[1,4]=7, dp[2,5]=6, dp[3,6]=6
+ *          dp[1,5]=10, dp[2,6]=12
+ *          dp[1,6] = 7 + min(12, 3+6, 7+3, 10) = 16  ->  answer 16
+ */
+class Solution
+{
 public:
     int minCost(int n, std::vector<int>& cuts) {
-        // TODO: Implement this LeetCode solution.
-        return 0;
+        std::sort(cuts.begin(), cuts.end());
+        int m = cuts.size() + 2;
+        // points[1..m]: the two stick ends plus every cut position.
+        std::vector<int> points(m + 1, 0);
+        for (int i = 2; i < m; ++i)
+            points[i] = cuts[i - 2];
+        points[m] = n;
+
+        std::vector<std::vector<int>> dp(m + 2, std::vector<int>(m + 2, 0));
+        for (int len = 3; len <= m; ++len)
+        {
+            for (int i = 1; i + len - 1 <= m; ++i)
+            {
+                int j = i + len - 1;
+                dp[i][j] = INT_MAX;
+                for (int k = i + 1; k < j; ++k) // first cut at points[k]
+                {
+                    int cost = (points[j] - points[i]) + dp[i][k] + dp[k][j];
+                    dp[i][j] = std::min(dp[i][j], cost);
+                }
+            }
+        }
+        return dp[1][m];
     }
 };

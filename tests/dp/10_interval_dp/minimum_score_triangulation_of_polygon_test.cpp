@@ -64,6 +64,6 @@
 
 int main() {
     Solution solution;
-    std::vector<int> v1={1,2,3}; assert(solution.minScoreTriangulation(v1)==6); std::vector<int> v2={3,7,4,5}; assert(solution.minScoreTriangulation(v2)==21);
+    std::vector<int> v1={1,2,3}; assert(solution.minScoreTriangulation(v1)==6); std::vector<int> v2={3,7,4,5}; assert(solution.minScoreTriangulation(v2)==144);
     return 0;
 }

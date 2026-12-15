@@ -48,11 +48,47 @@
 
 #include <string>
 #include <vector>
+#include <algorithm>
 
-class Solution {
+/**
+ * State:     dp[i,j] = maximum number of connecting lines between the
+ *            prefixes nums1[1..i] and nums2[1..j] (1-based). Lines may
+ *            not cross, so this is exactly a longest common
+ *            subsequence over the two arrays.
+ * Recurrence: if nums1[i] == nums2[j], connect them and solve the rest
+ *            before both: dp[i,j] = dp[i-1,j-1] + 1.
+ *            Otherwise at most one of the two values is used, so skip
+ *            one side: dp[i,j] = max(dp[i-1,j], dp[i,j-1]).
+ * Base case: dp[0,j] = dp[i,0] = 0 - an empty prefix connects nothing.
+ * Answer:    dp[n,m] for the full arrays.
+ *
+ * Example: nums1 = [1, 4, 2], nums2 = [1, 2, 4]
+ *          dp =
+ *            [0, 0, 0, 0]
+ *            [0, 1, 1, 1]
+ *            [0, 1, 1, 2]
+ *            [0, 1, 2, 2]  ->  answer 2 (connect 1-1 and 2-2, or 1-1
+ *            and 4-4; connecting all three would force a crossing).
+ */
+class Solution
+{
 public:
-    int maxUncrossedLines(std::vector<int>& nums1, std::vector<int>& nums2) {
-        // TODO: Implement this LeetCode solution.
-        return 0;
+    int maxUncrossedLines(std::vector<int> &nums1, std::vector<int> &nums2)
+    {
+        size_t n = nums1.size(), m = nums2.size();
+        std::vector<std::vector<int>> dp(n + 1, std::vector<int>(m + 1, 0));
+
+        for (size_t i = 1; i <= n; ++i)
+        {
+            for (size_t j = 1; j <= m; ++j)
+            {
+                if (nums1[i - 1] == nums2[j - 1])
+                    dp[i][j] = dp[i - 1][j - 1] + 1;
+                else
+                    dp[i][j] = std::max(dp[i - 1][j], dp[i][j - 1]);
+            }
+        }
+
+        return dp[n][m];
     }
 };
