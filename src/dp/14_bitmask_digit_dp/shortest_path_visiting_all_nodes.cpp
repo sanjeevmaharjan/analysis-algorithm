@@ -43,11 +43,67 @@
 
 #include <string>
 #include <vector>
+#include <queue>
+#include <utility>
 
-class Solution {
+/**
+ * State:     dist[mask][v] = length of the shortest path that ends at
+ *            node v and has visited exactly the nodes whose bits are
+ *            set in mask (bit u set means node u was visited).
+ *            BFS over these states, since every edge costs 1 and the
+ *            first time a full mask is reached is the shortest length.
+ * Recurrence: from state (mask, v) at distance d, each neighbour u of v
+ *            gives state (mask | bit(u), u) at distance d + 1, if that
+ *            state was not reached before (revisiting nodes is allowed,
+ *            so mask may stay the same).
+ * Base case: dist[bit(v)][v] = 0 for every start node v - the path may
+ *            start anywhere, so seed the queue with all of them.
+ * Answer:    the distance of the first dequeued state whose mask has
+ *            all n bits set.
+ *
+ * Example: graph = [[1],[0,2],[1]] (a line 0-1-2)
+ *          distance 0: (001,0), (010,1), (100,2)
+ *          distance 1: (011,1), (011,0), (110,2), (110,1)
+ *          distance 2: (111,2) reached from (011,1)  ->  answer 2
+ *          (path 0 -> 1 -> 2)
+ */
+class Solution
+{
 public:
-    int shortestPathLength(std::vector<std::vector<int>>& graph) {
-        // TODO: Implement this LeetCode solution.
-        return 0;
+    int shortestPathLength(std::vector<std::vector<int>>& graph)
+    {
+        int n = (int)graph.size();
+        int fullMask = (1 << n) - 1;
+
+        // dist[mask][v], -1 = state not reached yet
+        std::vector<std::vector<int>> dist(1 << n, std::vector<int>(n, -1));
+        std::queue<std::pair<int, int>> q; // (mask, node)
+
+        for (int v = 0; v < n; ++v)
+        {
+            dist[1 << v][v] = 0;
+            q.push({1 << v, v});
+        }
+
+        while (!q.empty())
+        {
+            auto [mask, v] = q.front();
+            q.pop();
+
+            if (mask == fullMask)
+                return dist[mask][v];
+
+            for (int u : graph[v])
+            {
+                int nextMask = mask | (1 << u);
+                if (dist[nextMask][u] == -1)
+                {
+                    dist[nextMask][u] = dist[mask][v] + 1;
+                    q.push({nextMask, u});
+                }
+            }
+        }
+
+        return 0; // unreachable: the graph is connected
     }
 };

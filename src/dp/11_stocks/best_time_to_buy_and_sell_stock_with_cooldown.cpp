@@ -38,11 +38,51 @@
 
 #include <string>
 #include <vector>
+#include <algorithm>
+#include <limits.h>
 
-class Solution {
+/**
+ * State:     Three balances after day i (1-based):
+ *            hold[i] = holding one share,
+ *            sold[i] = sold today, so tomorrow is a cooldown day,
+ *            rest[i] = holding nothing and free to buy tomorrow
+ *                      (rested at least one day since any sale).
+ * Recurrence: hold[i] = max(hold[i-1], rest[i-1] - prices[i])
+ *            - keep holding, or buy today - only from rest, never the
+ *              day after a sale, which enforces the cooldown.
+ *            sold[i] = hold[i-1] + prices[i]
+ *            - sell the held share today.
+ *            rest[i] = max(rest[i-1], sold[i-1])
+ *            - keep resting, or finish the cooldown from yesterday's sale.
+ * Base case: hold[0] = sold[0] = -inf, rest[0] = 0 (free to buy day 1).
+ * Answer:    max(sold[n], rest[n]) - end holding nothing.
+ *
+ * Example: prices = [1, 2, 3, 0, 2]
+ *          hold = [-1, -1, -1, 1, 1]
+ *          sold = [-inf, 1, 2, -1, 3]
+ *          rest = [0, 0, 1, 2, 2]  ->  answer max(3, 2) = 3
+ *          (buy 1, sell 2, cooldown, buy 0, sell 2).
+ */
+class Solution
+{
 public:
-    int maxProfit(std::vector<int>& prices) {
-        // TODO: Implement this LeetCode solution.
-        return 0;
+    int maxProfit(std::vector<int>& prices)
+    {
+        const long long NEG = LLONG_MIN / 4; // -inf: state not reachable yet
+        long long hold = NEG; // holding a share
+        long long sold = NEG; // sold today, cooldown tomorrow
+        long long rest = 0;   // free to buy
+
+        for (int price : prices)
+        {
+            long long newHold = std::max(hold, rest - price);
+            long long newSold = hold + price;
+            long long newRest = std::max(rest, sold);
+            hold = newHold;
+            sold = newSold;
+            rest = newRest;
+        }
+
+        return (int)std::max(sold, rest);
     }
 };

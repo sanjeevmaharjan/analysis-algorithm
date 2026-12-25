@@ -60,9 +60,56 @@
 #include <string>
 #include <vector>
 
-class Solution {
+/**
+ * State:     dp[i,j] = true if the first i+j characters of s3 can be
+ *            formed by interleaving s1[1..i] and s2[1..j] (1-based),
+ *            keeping each string's internal order.
+ * Recurrence: the last character taken is s3[i+j], and it came from
+ *            one of the two strings:
+ *            dp[i,j] = (dp[i-1,j] and s1[i] == s3[i+j])   // from s1
+ *                   or (dp[i,j-1] and s2[j] == s3[i+j])   // from s2
+ * Base case: dp[0,0] = true (empty + empty = empty). The first row
+ *            and column follow the recurrence with only one string
+ *            available: dp[i,0] needs s1[1..i] == s3[1..i], and
+ *            dp[0,j] needs s2[1..j] == s3[1..j].
+ * Answer:    dp[n,m], and only possible when n + m == |s3|.
+ *
+ * Example: s1 = "aab", s2 = "axy", s3 = "aaxaby"
+ *          dp =
+ *            [1, 1, 0, 0]
+ *            [1, 1, 1, 0]
+ *            [1, 0, 1, 0]
+ *            [0, 0, 1, 1]  ->  answer true (a from s1, a x from s2,
+ *            a b from s1, y from s2).
+ */
+class Solution
+{
 public:
-    bool isInterleave(std::string s1, std::string s2, std::string s3) {
-        return false;
+    bool isInterleave(std::string s1, std::string s2, std::string s3)
+    {
+        size_t n = s1.size(), m = s2.size();
+        if (n + m != s3.size())
+            return false;
+
+        std::vector<std::vector<char>> dp(n + 1, std::vector<char>(m + 1, 0));
+        dp[0][0] = 1;
+
+        // first column: only s1 contributes
+        for (size_t i = 1; i <= n; ++i)
+            dp[i][0] = dp[i - 1][0] && s1[i - 1] == s3[i - 1];
+        // first row: only s2 contributes
+        for (size_t j = 1; j <= m; ++j)
+            dp[0][j] = dp[0][j - 1] && s2[j - 1] == s3[j - 1];
+
+        for (size_t i = 1; i <= n; ++i)
+        {
+            for (size_t j = 1; j <= m; ++j)
+            {
+                dp[i][j] = (dp[i - 1][j] && s1[i - 1] == s3[i + j - 1]) ||
+                           (dp[i][j - 1] && s2[j - 1] == s3[i + j - 1]);
+            }
+        }
+
+        return dp[n][m];
     }
 };

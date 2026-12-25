@@ -48,9 +48,60 @@
 #include <string>
 #include <vector>
 
-class Solution {
+/**
+ * State:     dp[i,j] = true if s[1..i] matches the pattern p[1..j]
+ *            (1-based), where '?' matches any single character and
+ *            '*' matches any sequence, including empty.
+ * Recurrence: look at the last pattern character p[j]:
+ *            - '*': either it matches nothing, dp[i,j-1], or it
+ *              swallows s[i] and stays available, dp[i-1,j]:
+ *              dp[i,j] = dp[i,j-1] or dp[i-1,j].
+ *            - '?' or p[j] == s[i]: both last characters are
+ *              consumed together: dp[i,j] = dp[i-1,j-1].
+ *            - otherwise dp[i,j] = false.
+ * Base case: dp[0,0] = true (empty matches empty). dp[0,j] is true
+ *            only while p[1..j] is all '*'s, each matching empty;
+ *            dp[i,0] = false for i > 0.
+ * Answer:    dp[n,m] for the full string and pattern.
+ *
+ * Example: s = "adceb", p = "*a*b"
+ *          dp =
+ *            [1, 1, 0, 0, 0]
+ *            [0, 1, 1, 1, 0]
+ *            [0, 1, 0, 1, 0]
+ *            [0, 1, 0, 1, 0]
+ *            [0, 1, 0, 1, 0]
+ *            [0, 1, 0, 1, 1]  ->  answer true (first '*' takes "",
+ *            'a' matches, second '*' takes "dce", 'b' matches).
+ */
+class Solution
+{
 public:
-    bool isMatch(std::string s, std::string p) {
-        return false;
+    bool isMatch(std::string s, std::string p)
+    {
+        size_t n = s.size(), m = p.size();
+        std::vector<std::vector<char>> dp(n + 1, std::vector<char>(m + 1, 0));
+        dp[0][0] = 1;
+
+        // base case: empty s matches only a run of '*'s
+        for (size_t j = 1; j <= m; ++j)
+        {
+            if (p[j - 1] == '*')
+                dp[0][j] = dp[0][j - 1];
+        }
+
+        for (size_t i = 1; i <= n; ++i)
+        {
+            for (size_t j = 1; j <= m; ++j)
+            {
+                if (p[j - 1] == '*')
+                    // '*' matches empty, or swallows s[i] and stays
+                    dp[i][j] = dp[i][j - 1] || dp[i - 1][j];
+                else if (p[j - 1] == '?' || p[j - 1] == s[i - 1])
+                    dp[i][j] = dp[i - 1][j - 1];
+            }
+        }
+
+        return dp[n][m];
     }
 };

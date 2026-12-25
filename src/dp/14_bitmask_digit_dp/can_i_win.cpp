@@ -49,9 +49,64 @@
 #include <string>
 #include <vector>
 
-class Solution {
+/**
+ * State:     dp[mask] = can the player to move force a win when the
+ *            numbers whose bits are set in mask (bit i-1 for number i)
+ *            are already used? The running total is the sum of the used
+ *            numbers, so mask alone determines the whole position.
+ * Recurrence: with remaining = desiredTotal - (sum of used numbers),
+ *            the player to move wins if some unused number i reaches
+ *            the total at once (i >= remaining), or if some move i
+ *            leaves the opponent in a losing state: !dp[mask | bit(i)].
+ * Base case: desiredTotal <= 0 is already reached, so the first player
+ *            wins; if 1 + 2 + ... + maxChoosableInteger < desiredTotal
+ *            nobody can ever reach it, so the first player loses.
+ * Answer:    dp[0] - empty mask, first player to move.
+ *
+ * Example: maxChoosableInteger = 3, desiredTotal = 5
+ *          Picking 3 or 2 lets the opponent reach 5 immediately
+ *          (3+2 or 2+3). Picking 1 leaves {2,3} with 4 still needed:
+ *          opponent picks 3 (total 4), first player picks 2 (total 6);
+ *          or opponent picks 2 (total 3), first player picks 3 (total 6).
+ *          So dp[0] = true  ->  answer true
+ */
+class Solution
+{
 public:
-    bool canIWin(int maxChoosableInteger, int desiredTotal) {
-        return false;
+    bool canIWin(int maxChoosableInteger, int desiredTotal)
+    {
+        if (desiredTotal <= 0)
+            return true;
+
+        int totalSum = maxChoosableInteger * (maxChoosableInteger + 1) / 2;
+        if (totalSum < desiredTotal)
+            return false;
+
+        // memo[mask]: -1 unknown, 0 losing, 1 winning (for player to move)
+        std::vector<signed char> memo(1 << maxChoosableInteger, -1);
+        return solve(0, desiredTotal, maxChoosableInteger, memo);
+    }
+
+private:
+    bool solve(int mask, int remaining, int maxChoosableInteger,
+               std::vector<signed char> &memo)
+    {
+        if (memo[mask] != -1)
+            return memo[mask] == 1;
+
+        bool win = false;
+        for (int i = 1; i <= maxChoosableInteger && !win; ++i)
+        {
+            if (mask & (1 << (i - 1)))
+                continue; // number already used
+            if (i >= remaining)
+                win = true; // take it and reach the total now
+            else if (!solve(mask | (1 << (i - 1)), remaining - i,
+                            maxChoosableInteger, memo))
+                win = true; // opponent loses from there
+        }
+
+        memo[mask] = win ? 1 : 0;
+        return win;
     }
 };

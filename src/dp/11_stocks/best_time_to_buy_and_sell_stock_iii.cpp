@@ -45,11 +45,53 @@
 
 #include <string>
 #include <vector>
+#include <algorithm>
+#include <limits.h>
 
-class Solution {
+/**
+ * State:     Four balances after day i (1-based), one per stage of the
+ *            at most two transactions:
+ *            buy1[i]  = holding the first share,
+ *            sell1[i] = first transaction completed,
+ *            buy2[i]  = holding the second share,
+ *            sell2[i] = second transaction completed.
+ * Recurrence: buy1[i]  = max(buy1[i-1], -prices[i])            buy first
+ *            sell1[i] = max(sell1[i-1], buy1[i-1] + prices[i]) sell first
+ *            buy2[i]  = max(buy2[i-1], sell1[i-1] - prices[i]) buy second
+ *            sell2[i] = max(sell2[i-1], buy2[i-1] + prices[i]) sell second
+ *            Each stage either rests or takes today's price to move to
+ *            the next stage; stages must happen in order, so the second
+ *            buy is funded only by the first sale.
+ * Base case: buy1[0] = buy2[0] = -inf, sell1[0] = sell2[0] = 0.
+ * Answer:    sell2[n] - using fewer than two transactions is allowed,
+ *            so it is never worse than sell1[n] or 0.
+ *
+ * Example: prices = [3, 3, 5, 0, 0, 3, 1, 4]
+ *          buy1  = [-3, -3, -3, 0, 0, 0, 0, 0]
+ *          sell1 = [ 0,  0,  2, 2, 2, 3, 3, 4]
+ *          buy2  = [-3, -3, -3, 2, 2, 2, 2, 2]
+ *          sell2 = [ 0,  0,  2, 2, 2, 5, 5, 6]  ->  answer 6
+ *          (buy 0 sell 3, then buy 1 sell 4).
+ */
+class Solution
+{
 public:
-    int maxProfit(std::vector<int>& prices) {
-        // TODO: Implement this LeetCode solution.
-        return 0;
+    int maxProfit(std::vector<int>& prices)
+    {
+        const long long NEG = LLONG_MIN / 4; // -inf: stage not reached yet
+        long long buy1 = NEG, sell1 = 0;
+        long long buy2 = NEG, sell2 = 0;
+
+        for (int price : prices)
+        {
+            // In-order updates are safe: chaining stages on the same day
+            // (buy then sell, or sell then rebuy) nets 0 extra profit.
+            buy1 = std::max(buy1, -(long long)price);
+            sell1 = std::max(sell1, buy1 + price);
+            buy2 = std::max(buy2, sell1 - price);
+            sell2 = std::max(sell2, buy2 + price);
+        }
+
+        return (int)sell2;
     }
 };

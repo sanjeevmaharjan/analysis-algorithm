@@ -38,11 +38,42 @@
 
 #include <string>
 #include <vector>
+#include <algorithm>
+#include <limits.h>
 
-class Solution {
+/**
+ * State:     hold[i] = best balance after day i (1-based) holding the share,
+ *            bought once and not yet sold; cash[i] = best profit after
+ *            day i having completed the single transaction (or none).
+ * Recurrence: hold[i] = max(hold[i-1], -prices[i])
+ *            - keep holding, or buy today (the only buy, so balance is
+ *              just -price).
+ *            cash[i] = max(cash[i-1], hold[i-1] + prices[i])
+ *            - stay out, or sell today the share bought on an earlier day.
+ * Base case: hold[0] = -inf (nothing bought before day 1), cash[0] = 0.
+ * Answer:    cash[n] - never buying keeps it at 0, so no profit returns 0.
+ *
+ * Example: prices = [7, 1, 5, 3, 6, 4]
+ *          hold = [-7, -1, -1, -1, -1, -1]
+ *          cash = [ 0,  0,  4,  4,  5,  5]  ->  answer 5
+ *          (buy day 2 at 1, sell day 5 at 6).
+ */
+class Solution
+{
 public:
-    int maxProfit(std::vector<int>& prices) {
-        // TODO: Implement this LeetCode solution.
-        return 0;
+    int maxProfit(std::vector<int>& prices)
+    {
+        long long hold = LLONG_MIN / 4; // -inf: no share bought yet
+        long long cash = 0;             // no transaction done
+
+        for (int price : prices)
+        {
+            long long newHold = std::max(hold, -(long long)price);
+            long long newCash = std::max(cash, hold + price);
+            hold = newHold;
+            cash = newCash;
+        }
+
+        return (int)cash;
     }
 };

@@ -47,11 +47,54 @@
 
 #include <string>
 #include <vector>
+#include <numeric>
 
-class Solution {
+/**
+ * Split nums into the '+' group P and the '-' group N. Then
+ * P - N = target and P + N = total, so P = (total + target) / 2.
+ * Counting sign assignments is counting subsets that sum to P:
+ * a 0/1 knapsack counting problem. Impossible when total + target
+ * is odd or |target| > total.
+ *
+ * State:     dp[s] = number of subsets of the elements seen so far
+ *            that sum to s (s from 0 to P).
+ * Recurrence: for each element x (elements numbered 1..n), either
+ *            skip x, keeping dp[s], or take x, adding dp[s - x].
+ *            s runs DESCENDING from P to x so dp[s - x] still holds
+ *            the previous element's row and x is counted once only.
+ *            Zeros need no special case: x = 0 doubles every dp[s],
+ *            which is right, since +0 and -0 are different expressions.
+ * Base case: dp[0] = 1 (the empty subset), rest 0.
+ * Answer:    dp[P].
+ *
+ * Example: nums = [1, 1, 1, 1, 1], target = 3, total = 5, P = 4.
+ *          dp after each element:
+ *          [1,1,0,0,0] -> [1,2,1,0,0] -> [1,3,3,1,0]
+ *          -> [1,4,6,4,1] -> [1,5,10,10,5].
+ *          dp[4] = 5 -> answer 5.
+ */
+class Solution
+{
 public:
-    int findTargetSumWays(std::vector<int>& nums, int target) {
-        // TODO: Implement this LeetCode solution.
-        return 0;
+    int findTargetSumWays(std::vector<int>& nums, int target)
+    {
+        int total = std::accumulate(nums.begin(), nums.end(), 0);
+        if ((total + target) % 2 != 0 || total + target < 0)
+            return 0; // P would not be a whole, non-negative sum
+
+        int positive = (total + target) / 2;
+        std::vector<int> dp(positive + 1, 0);
+        dp[0] = 1; // empty subset
+
+        for (int x : nums)
+        {
+            // Descending: each element is used at most once.
+            for (int s = positive; s >= x; --s)
+            {
+                dp[s] += dp[s - x];
+            }
+        }
+
+        return dp[positive];
     }
 };
